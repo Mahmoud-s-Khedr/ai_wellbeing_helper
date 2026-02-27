@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env.local
+    ports:
+      - "8000:8000"
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - ./backend/data:/app/backend/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.local
+      args:
+        VITE_WS_URL: ws://localhost:8000/ws
+        VITE_AUTH_MODE: local
+        VITE_LOCAL_USER_ID: local-user
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend

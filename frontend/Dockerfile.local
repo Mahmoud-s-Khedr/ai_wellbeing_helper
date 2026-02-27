@@ -1,0 +1,28 @@
+FROM node:20-alpine AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+ARG VITE_WS_URL=ws://localhost:8000/ws
+ARG VITE_AUTH_MODE=local
+ARG VITE_LOCAL_USER_ID=local-user
+
+ENV VITE_WS_URL=${VITE_WS_URL}
+ENV VITE_AUTH_MODE=${VITE_AUTH_MODE}
+ENV VITE_LOCAL_USER_ID=${VITE_LOCAL_USER_ID}
+
+RUN npm run build
+
+FROM node:20-alpine AS runtime
+
+WORKDIR /app
+RUN npm install -g serve@14.2.4
+
+COPY --from=build /app/dist ./dist
+
+EXPOSE 5173
+CMD ["serve", "-s", "dist", "-l", "5173"]
